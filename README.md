@@ -1,0 +1,286 @@
+# ICT Ticket Management System
+
+This is a Spring Boot Kotlin REST API for managing ICT support tickets. Users can submit tickets, view submitted requests, search tickets by email, track ticket status, and update ticket status.
+
+## Technologies, Frameworks, and Tools
+
+- Kotlin 2.2.21
+- Java 17
+- Spring Boot 4.0.6
+- Spring Web MVC
+- Spring Data JPA
+- Spring Security
+- Hibernate
+- MySQL
+- Maven
+- Jackson Kotlin module
+
+## Project Structure
+
+The main application code is under:
+
+```text
+src/main/kotlin/com/helpdesk/ticket
+```
+
+Important packages:
+
+```text
+config       Security configuration
+controller   REST API controllers
+DTO          Request and response DTOs
+model        JPA entities and enums
+repositoory  Spring Data repositories
+services     Business logic and validation
+```
+
+## Setup and Run Instructions
+
+### 1. Clone or Open the Project
+
+Open the project root folder:
+
+```bash
+cd "D:\Projects 2025\ticket"
+```
+
+### 2. Confirm Java Version
+
+The project uses Java 17.
+
+```bash
+java -version
+```
+
+### 3. Configure MySQL Database
+
+Create a MySQL database named `tickets`:
+
+```sql
+CREATE DATABASE tickets;
+```
+
+Update the database settings in:
+
+```text
+src/main/resources/application.properties
+```
+
+Current configuration:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/tickets?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+spring.datasource.username=sa
+spring.datasource.password=password=1
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+```
+
+Change `spring.datasource.username` and `spring.datasource.password` to match your local MySQL user.
+
+### 4. Build the Application
+
+Using Maven:
+
+```bash
+mvn clean compile
+```
+
+Or using the Maven wrapper on Windows:
+
+```bash
+mvnw.cmd clean compile
+```
+
+### 5. Run the Application
+
+Using Maven:
+
+mvn spring-boot:run
+
+
+Or using the Maven wrapper on Windows:
+
+```bash
+mvnw.cmd spring-boot:run
+```
+
+The API will run by default on:
+
+http://localhost:8080
+
+## Database Configuration Notes
+
+- The application uses MySQL through Spring Data JPA and Hibernate.
+- `spring.jpa.hibernate.ddl-auto=update` allows Hibernate to create or update the `tickets` table automatically from the `Ticket` entity.
+- The `createdAt` field is set automatically when a ticket is saved.
+- Ticket enum values are stored as strings in the database.
+
+## Ticket Entity
+
+The ticket entity contains:
+id
+fullName
+email
+department
+issueTitle
+issueDescription
+priority
+status
+createdAt
+
+
+Allowed priority values:
+
+LOW
+MEDIUM
+HIGH
+
+
+Allowed status values:
+
+
+OPEN
+IN_PROGRESS
+RESOLVED
+
+
+## API Endpoints
+
+### Create Ticket
+
+POST /api/tickets
+
+
+Creates a new ICT support ticket.
+
+Request body:
+
+{
+  "fullName": "Jane Doe",
+  "email": "jane.doe@example.com",
+  "department": "ICT",
+  "issueTitle": "Laptop not starting",
+  "issueDescription": "The laptop powers on but the screen remains blank.",
+  "priority": "HIGH"
+}
+
+
+Response status:
+
+
+201 Created
+
+Validation:
+
+- `fullName` is required.
+- `email` is required and must be a valid email format.
+- `department` is required.
+- `issueTitle` is required.
+- `issueDescription` is required.
+- `priority` is required.
+
+New tickets are created with default status:
+
+
+
+### Get All Tickets
+
+
+GET /api/tickets
+
+
+Returns all submitted tickets.
+
+### Get Tickets by Email
+
+```http
+GET /api/tickets/email/{email}
+```
+
+Example:
+
+```http
+GET /api/tickets/email/jane.doe@example.com
+```
+
+Returns all tickets submitted by the provided email address.
+
+### Update Ticket Status
+
+```http
+PUT /api/tickets/{id}/status
+```
+
+Updates the status of an existing ticket.
+
+Example:
+
+```http
+PUT /api/tickets/1/status
+```
+
+Request body:
+
+```json
+{
+  "status": "IN_PROGRESS"
+}
+```
+
+Other valid status values:
+
+```text
+OPEN
+RESOLVED
+```
+
+## Example API Testing with curl
+
+Create a ticket:
+
+```bash
+curl -X POST http://localhost:8080/api/tickets ^
+  -H "Content-Type: application/json" ^
+  -d "{\"fullName\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"department\":\"ICT\",\"issueTitle\":\"Laptop not starting\",\"issueDescription\":\"The laptop powers on but the screen remains blank.\",\"priority\":\"HIGH\"}"
+```
+
+Get all tickets:
+
+```bash
+curl http://localhost:8080/api/tickets
+```
+
+Get tickets by email:
+
+```bash
+curl http://localhost:8080/api/tickets/email/jane.doe@example.com
+```
+
+Update ticket status:
+
+```bash
+curl -X PUT http://localhost:8080/api/tickets/1/status ^
+  -H "Content-Type: application/json" ^
+  -d "{\"status\":\"RESOLVED\"}"
+```
+
+## Assumptions and Design Decisions
+
+- The application is implemented as a REST API only. No frontend UI is included.
+- Authentication and authorization were not required for the assessment, so the current security configuration permits all requests.
+- Ticket status is managed separately from ticket creation. New tickets start as `OPEN`.
+- `createdAt` is generated by the backend when the ticket is saved.
+- Validation is handled in the service layer and returns `400 Bad Request` for invalid input.
+- If a ticket does not exist during status update, the API returns `404 Not Found`.
+- The API returns DTOs instead of exposing persistence entities directly.
+- The existing project package naming was followed, including the current `repositoory` folder name.
+
+## Additional Notes
+
+- Make sure MySQL is running before starting the application.
+- The project is packaged as a WAR, but it can still be run locally with `spring-boot:run`.
+- The root project under `D:\Projects 2025\ticket` is the active implementation. A nested `ticket` folder also exists, but the API implementation was added to the root project structure.
+- If the database connection fails, confirm the database name, port, username, password, and MySQL service status.
