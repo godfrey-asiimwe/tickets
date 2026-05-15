@@ -9,30 +9,28 @@ This is a Spring Boot Kotlin REST API for managing ICT support tickets. Users ca
 - Spring Boot 4.0.6
 - Spring Web MVC
 - Spring Data JPA
-- Spring Security
 - Hibernate
 - MySQL
 - Maven
-- Jackson Kotlin module
 
 ## Project Structure
 
 The main application code is under:
 
-```text
+
 src/main/kotlin/com/helpdesk/ticket
-```
+
 
 Important packages:
 
-```text
+
 config       Security configuration
 controller   REST API controllers
 DTO          Request and response DTOs
 model        JPA entities and enums
 repositoory  Spring Data repositories
 services     Business logic and validation
-```
+
 
 ## Setup and Run Instructions
 
@@ -40,35 +38,34 @@ services     Business logic and validation
 
 Open the project root folder:
 
-```bash
+
 cd "D:\Projects 2025\ticket"
-```
+
 
 ### 2. Confirm Java Version
 
 The project uses Java 17.
 
-```bash
+
 java -version
-```
+
 
 ### 3. Configure MySQL Database
 
 Create a MySQL database named `tickets`:
 
-```sql
+
 CREATE DATABASE tickets;
-```
+
 
 Update the database settings in:
 
-```text
 src/main/resources/application.properties
-```
+
 
 Current configuration:
 
-```properties
+
 spring.datasource.url=jdbc:mysql://localhost:3306/tickets?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
 spring.datasource.username=sa
 spring.datasource.password=password=1
@@ -76,7 +73,7 @@ spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
-```
+
 
 Change `spring.datasource.username` and `spring.datasource.password` to match your local MySQL user.
 
@@ -84,15 +81,9 @@ Change `spring.datasource.username` and `spring.datasource.password` to match yo
 
 Using Maven:
 
-```bash
+
 mvn clean compile
-```
 
-Or using the Maven wrapper on Windows:
-
-```bash
-mvnw.cmd clean compile
-```
 
 ### 5. Run the Application
 
@@ -100,12 +91,6 @@ Using Maven:
 
 mvn spring-boot:run
 
-
-Or using the Maven wrapper on Windows:
-
-```bash
-mvnw.cmd spring-boot:run
-```
 
 The API will run by default on:
 
@@ -196,76 +181,74 @@ Returns all submitted tickets.
 
 ### Get Tickets by Email
 
-```http
+
 GET /api/tickets/email/{email}
-```
+
 
 Example:
 
-```http
+
 GET /api/tickets/email/jane.doe@example.com
-```
+
 
 Returns all tickets submitted by the provided email address.
 
 ### Update Ticket Status
 
-```http
 PUT /api/tickets/{id}/status
-```
+
 
 Updates the status of an existing ticket.
 
 Example:
 
-```http
+
 PUT /api/tickets/1/status
-```
+
 
 Request body:
 
-```json
 {
   "status": "IN_PROGRESS"
 }
-```
+
 
 Other valid status values:
 
-```text
 OPEN
 RESOLVED
-```
+
 
 ## Example API Testing with curl
 
 Create a ticket:
 
-```bash
-curl -X POST http://localhost:8080/api/tickets ^
-  -H "Content-Type: application/json" ^
-  -d "{\"fullName\":\"Jane Doe\",\"email\":\"jane.doe@example.com\",\"department\":\"ICT\",\"issueTitle\":\"Laptop not starting\",\"issueDescription\":\"The laptop powers on but the screen remains blank.\",\"priority\":\"HIGH\"}"
-```
+POST http://localhost:8080/api/tickets 
+
+{
+  Json body
+}
+
 
 Get all tickets:
 
-```bash
 curl http://localhost:8080/api/tickets
-```
+
 
 Get tickets by email:
 
-```bash
+
 curl http://localhost:8080/api/tickets/email/jane.doe@example.com
-```
+
 
 Update ticket status:
 
-```bash
-curl -X PUT http://localhost:8080/api/tickets/1/status ^
-  -H "Content-Type: application/json" ^
-  -d "{\"status\":\"RESOLVED\"}"
-```
+PUT http://localhost:8080/api/tickets/1/status 
+
+{
+  Json body
+}
+
 
 ## Assumptions and Design Decisions
 
@@ -282,5 +265,4 @@ curl -X PUT http://localhost:8080/api/tickets/1/status ^
 
 - Make sure MySQL is running before starting the application.
 - The project is packaged as a WAR, but it can still be run locally with `spring-boot:run`.
-- The root project under `D:\Projects 2025\ticket` is the active implementation. A nested `ticket` folder also exists, but the API implementation was added to the root project structure.
 - If the database connection fails, confirm the database name, port, username, password, and MySQL service status.
